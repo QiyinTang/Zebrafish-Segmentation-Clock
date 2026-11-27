@@ -1,0 +1,25 @@
+# 文献参数台账。三档时域核验及与原文的周期偏差见 results/statistics/lewis2003/README.md。
+source: Lewis 2003, equations 2A-B and Figure 3C-E
+reference: https://pubmed.ncbi.nlm.nih.gov/12932323/
+status: documented
+units:
+  time: min
+  state: molecules_per_cell
+  degradation: per_min
+  transcription: mRNA_molecules_per_cell_per_min
+  translation: protein_molecules_per_mRNA_per_min
+parameters:
+  transcription_delay_min: 12.0
+  translation_delay_min: 2.8
+  mrna_degradation_per_min: 0.23
+  protein_degradation_per_min: 0.23
+  max_transcription: 33
+  repression_threshold_molecules: 40
+  translation_by_panel:
+    figure_3c: 4.5
+    figure_3d: 0.45
+    figure_3e: 0.225
+initial_history:
+  mrna_molecules: 0
+  protein_molecules: 0
+  transcription_activation_min: 0

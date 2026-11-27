@@ -1,0 +1,8 @@
+# Lewis Figure 4C-D 的两细胞参数尚待从论文补充材料录入。
+status: planned
+source: https://pubmed.ncbi.nlm.nih.gov/12932323/
+reference_panels: ["4C", "4D"]
+isolated_cell_config: lewis2003.yaml
+time_unit: min
+phase_unit: rad
+parameters: null

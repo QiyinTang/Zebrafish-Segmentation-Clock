@@ -1,0 +1,12 @@
+# 随机模型设计；先核对反应机制与噪声参数，再填写数值。
+status: planned
+source: https://arxiv.org/abs/1906.09236
+deterministic_reference: lewis2003.yaml
+regimes:
+  - stable_limit_cycle
+  - stable_focus
+noise_mechanisms:
+  - promoter_switching
+  - molecular_count_fluctuations
+seed: null
+parameters: null

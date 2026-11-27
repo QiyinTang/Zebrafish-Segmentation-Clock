@@ -1,0 +1,8 @@
+# Python 3.14。以下为项目 .venv 中验证的直接依赖版本。
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.1
+matplotlib==3.11.2
+openpyxl==3.1.5
+PyYAML==6.0.4
+ipykernel==7.4.0

@@ -1,0 +1,7 @@
+# 群体基准采用 Morelli 的局域延迟相位模型；参数待核。
+status: planned
+source: https://arxiv.org/abs/0812.3276
+topology: fixed_1d_nearest_neighbors
+time_unit: min
+phase_unit: rad
+parameters: null

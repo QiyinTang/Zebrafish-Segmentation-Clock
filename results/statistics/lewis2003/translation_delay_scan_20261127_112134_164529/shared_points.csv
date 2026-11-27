@@ -1,0 +1,12 @@
+file,alpha,a,tau,state,selection
+point_00035.npz,0.0509413801481638,0.2292362106667371,0.0,steady_candidate,"nearest to a=0.225, tau=0"
+point_00099.npz,1.0,4.5,0.0,steady_candidate,"nearest to a=4.5, tau=0"
+point_00879.npz,0.3944206059437656,1.7748927267469452,8.205128205128204,undetermined,undetermined example
+point_01400.npz,0.01,0.045,14.358974358974358,steady_candidate,"nearest to a=0.045, tau=14.8"
+point_01435.npz,0.0509413801481638,0.2292362106667371,14.358974358974358,steady_candidate,"nearest to a=0.225, tau=14.8"
+point_01449.npz,0.09770099572992257,0.4396544807846515,14.358974358974358,periodic_candidate,"nearest to a=0.45, tau=14.8"
+point_01499.npz,1.0,4.5,14.358974358974358,periodic_candidate,"nearest to a=4.5, tau=14.8"
+point_02828.npz,0.03678379771828634,0.16552708973228852,28.717948717948715,undetermined,undetermined example
+point_03826.npz,0.033516026509388425,0.15082211929224792,38.97435897435897,undetermined,undetermined example
+point_03949.npz,0.09770099572992257,0.4396544807846515,40.0,periodic_candidate,"nearest to a=0.45, tau=40"
+point_03999.npz,1.0,4.5,40.0,periodic_candidate,"nearest to a=4.5, tau=40"
