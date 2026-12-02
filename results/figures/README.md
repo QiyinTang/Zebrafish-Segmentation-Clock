@@ -1,6 +1,6 @@
 # 汇报图与诊断图
 
-[Lewis 单细胞结果图](lewis2003/README.md)已有三档时序和两张扫描图。后续由 [实验入口](../../experiments/README.md)生成的图与[数值表](../statistics/README.md)及运行条件一起登记。
+[Lewis 固定延迟结果图](lewis2003/README.md)已有三档时序、相图和两张叠加理论线的扫描图。[反应链结果](reaction_chain/README.md)包含两个静态算例和三段 MP4。后续由 [实验入口](../../experiments/README.md)生成的图与[数值表](../statistics/README.md)及运行条件一起登记。
 
 | 拟交付 | 图上需要展示 |
 | --- | --- |

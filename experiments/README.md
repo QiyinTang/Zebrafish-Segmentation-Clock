@@ -1,6 +1,6 @@
 # 实验路线与交接
 
-实验入口负责选定参数和数据、运行对照和写出结果。可复用求解器与分析函数放在 [src](../src/README.md)，结果按 [输出约定](../results/README.md)登记。当前可运行的是 [Lewis 时序与参数扫描](wp1_single_cell/lewis2003/README.md)。
+实验入口负责选定参数和数据、运行对照和写出结果。可复用求解器与分析函数放在 [src](../src/README.md)，结果按 [输出约定](../results/README.md)登记。当前可运行的是 [Lewis 时序、反应链及参数扫描](wp1_single_cell/lewis2003/README.md)。
 
 | 工作包 | 第一批验收 | 交给后续 |
 | --- | --- | --- |

@@ -1,6 +1,8 @@
 # 实验输出与复查记录
 
-[图](figures/README.md)用于交流，[数值结果](statistics/README.md)用于回查。现有结果见 [Lewis 单细胞模拟归档](statistics/lewis2003/README.md)。新运行的大型中间归档保存在本地 results/local 下。实测数据重分析在实际生成后登记。
+[图](figures/README.md)用于交流，[数值结果](statistics/README.md)用于回查。新运行的大型中间归档保存在本地 `results/local/`，实测数据重分析在实际生成后登记。
+
+**2026-12-02 更新**　[固定延迟图](figures/lewis2003/README.md)新增相图与扫描理论线，可用[现有 v2 扫描归档](statistics/lewis2003/README.md)重画扫描图。[反应链图](figures/reaction_chain/README.md)收录同参数的 4 级／10 级时序和三段动画，参数与复跑入口见各图说明。[更新日志](../CHANGELOG.md)
 
 每组结果以同一运行标识关联图和表，附以下信息。
 

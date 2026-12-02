@@ -8,52 +8,41 @@ from matplotlib.ticker import FuncFormatter, MaxNLocator
 import numpy as np
 import pandas as pd
 
-if __package__:
-    from .project_paths import latest_scan_summary
-else:
-    from project_paths import latest_scan_summary
+if not __package__:
+    from project_paths import enable_direct_execution
+
+    enable_direct_execution()
+
+from experiments.wp1_single_cell.lewis2003.scan_archive import find_scan_summary, load_scan_reference
+from src.single_cell.dde_theory import translation_theory
 
 
-def main():
-    # Load simulation results
-    parser = argparse.ArgumentParser(description="Plot a two-dimensional translation and delay scan.")
-    parser.add_argument("source", nargs="?", type=Path, help="scan directory or results CSV")
-    parser.add_argument("--output", type=Path, help="save a figure instead of opening a window")
-    args = parser.parse_args()
-    csv_path = args.source
+def cell_edges(centers):
+    """Place cell boundaries halfway between adjacent scan points."""
+    if len(centers) == 1:
+        return centers[0] + np.array([-0.5, 0.5])
+    midpoints = (centers[:-1] + centers[1:]) / 2
+    return np.r_[2 * centers[0] - midpoints[0], midpoints, 2 * centers[-1] - midpoints[-1]]
 
-    if csv_path is None:
-        csv_path = latest_scan_summary("translation_delay_scan")
-        if csv_path is None:
-            parser.error("no completed scan summary; pass an explicit CSV path")
-    elif csv_path.is_dir():
-        csv_path = csv_path / "summary.csv"
 
-    if not csv_path.is_file():
-        parser.error(f"no completed scan summary at {csv_path}")
+def plot_translation_delay(csv_path):
+    """Plot the translation and delay scan with its first Hopf boundary."""
+    csv_path = Path(csv_path)
     df = pd.read_csv(csv_path)
+    is_chain = "model" in df.columns and df["model"].eq("chain").any()
     required_columns = {"alpha", "tau", "state", "period", "amplitude", "mean"}
     missing_columns = required_columns.difference(df.columns)
     if missing_columns:
-        parser.error(f"missing CSV columns {', '.join(sorted(missing_columns))}")
+        raise ValueError(f"missing CSV columns {', '.join(sorted(missing_columns))}")
     if df.empty:
-        parser.error("the scan summary has no rows")
+        raise ValueError("the scan summary has no rows")
     if df.duplicated(["alpha", "tau"]).any():
-        parser.error("the CSV has more than one row for the same alpha and tau")
+        raise ValueError("the CSV has more than one row for the same alpha and tau")
 
     alpha = np.sort(df["alpha"].unique())
     tau = np.sort(df["tau"].unique())
     if not np.isfinite(alpha).all() or np.any(alpha <= 0) or not np.isfinite(tau).all():
-        parser.error("alpha must be finite and positive, and tau must be finite")
-
-
-    def cell_edges(centers):
-        """Place cell boundaries halfway between adjacent scan points."""
-        if len(centers) == 1:
-            return centers[0] + np.array([-0.5, 0.5])
-        midpoints = (centers[:-1] + centers[1:]) / 2
-        return np.r_[2 * centers[0] - midpoints[0], midpoints, 2 * centers[-1] - midpoints[-1]]
-
+        raise ValueError("alpha must be finite and positive, and tau must be finite")
 
     def grid(column):
         values = df.pivot(index="tau", columns="alpha", values=column)
@@ -69,6 +58,8 @@ def main():
     asymptotic_metrics = "observed_amplitude" in df.columns
 
     fig, ax = plt.subplots(2, 2, figsize=(11.5, 8), sharex=True, sharey=True, layout="constrained")
+    if is_chain:
+        fig.suptitle("Reaction-chain scan")
     fig.get_layout_engine().set(w_pad=0.09, h_pad=0.08)
 
     # 1. Dynamical state
@@ -82,9 +73,9 @@ def main():
     present_states = set(df["state"].dropna())
     unknown_states = present_states.difference(state_styles)
     if unknown_states:
-        parser.error(f"unrecognized dynamical states: {', '.join(sorted(unknown_states))}")
+        raise ValueError(f"unrecognized dynamical states: {', '.join(sorted(unknown_states))}")
     if not present_states:
-        parser.error("the scan summary has no dynamical states")
+        raise ValueError("the scan summary has no dynamical states")
     states = [state for state in state_styles if state in present_states]
     state_codes = {state: code for code, state in enumerate(states)}
     df["state_code"] = df["state"].map(state_codes)
@@ -139,9 +130,27 @@ def main():
             loc="outside lower center", frameon=False, fontsize=9,
         )
 
+    # Overlay the continuous first Hopf boundary on the numerical heatmaps.
+    a0, parameters = load_scan_reference(csv_path)
+    theory_alpha = np.geomspace(alpha_edges[0], alpha_edges[-1], 500)
+    theory_rows = translation_theory(theory_alpha, a0, parameters)
+    tau_h = np.array([row["tau_h"] for row in theory_rows])
+    tau_h[~np.isfinite(tau_h)] = np.nan
+    finite_tau_h = tau_h[np.isfinite(tau_h)]
+    if finite_tau_h.size and finite_tau_h.min() <= tau_edges[-1] and finite_tau_h.max() >= tau_edges[0]:
+        hopf_label = "DDE Hopf reference" if is_chain else "Hopf bifurcation"
+        for axis in ax.flat:
+            axis.plot(
+                theory_alpha, tau_h, color="#d62728", linewidth=1.8,
+                linestyle="--" if is_chain else "-", label=hopf_label,
+            )
+        ax[0, 0].legend(loc="upper right")
+
     # Common axes
     for axis in ax.flat:
         axis.set_xscale("log")
+        axis.set_xlim(alpha_edges[0], alpha_edges[-1])
+        axis.set_ylim(tau_edges[0], tau_edges[-1])
         axis.tick_params(labelsize=10)
         for spine in axis.spines.values():
             spine.set_color("#64748b")
@@ -149,13 +158,29 @@ def main():
         axis.set_xlabel(r"$\alpha = a/a_0$")
     for axis in ax[:, 0]:
         axis.set_ylabel(r"$\tau$ (min)")
+    return fig
 
+
+def main():
+    parser = argparse.ArgumentParser(description="Plot a two-dimensional translation and delay scan.")
+    parser.add_argument("source", nargs="?", type=Path, help="scan directory or results CSV")
+    parser.add_argument("--output", type=Path, help="save the figure instead of displaying it")
+    parser.add_argument("--model", choices=("dde", "chain"), default="dde", help="model for automatic archive selection")
+    args = parser.parse_args()
+    prefix = "chain_" if args.model == "chain" else ""
+    csv_path = find_scan_summary(args.source, f"{prefix}translation_delay_scan", f"{prefix}translation_delay_scan.csv")
+    try:
+        fig = plot_translation_delay(csv_path)
+        if args.output is not None:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            fig.savefig(args.output, dpi=180)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     print(f"Plotting {csv_path}")
     if args.output is None:
         plt.show()
     else:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(args.output, dpi=200)
+        print(f"Wrote {args.output}")
 
 
 if __name__ == "__main__":
